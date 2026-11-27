@@ -4,7 +4,7 @@ A single Android application for selective, per-app internet access control. Rea
 
 ## Project status
 
-Foundation stage. This workspace currently contains planning documentation and empty implementation directories. No application code or generated React Native/Android project exists yet.
+Prototype stage. A React Native app-selection screen and Kotlin VPN packet-drop service are implemented. Lint and TypeScript checks pass; the Android debug build and on-device behavior are still unverified because the Gradle distribution host is unreachable from this environment.
 
 ## Product direction
 
@@ -21,13 +21,16 @@ The initial product should let a user inspect installed applications, choose whi
 ## Repository map
 
 - `docs/ARCHITECTURE.md` — component responsibilities, data flow, and open technical decisions.
+- `docs/MVP.md` — first-device scope and acceptance criteria.
 - `docs/ROADMAP.md` — staged delivery plan and release checkpoints.
-- `src/` — reserved for React Native/TypeScript application source.
-- `android/app/src/main/java/` — reserved for Kotlin Android implementation.
+- `mobile/` — React Native application, TypeScript UI, and generated Android project.
+- `mobile/android/app/src/main/java/` — Kotlin Android implementation.
 
 ## Getting started
 
-The toolchain and generated project have not yet been installed or initialized. Before implementation, confirm the supported Android versions and device target, then choose compatible React Native, Node.js, JDK, Android SDK, Gradle, and Android Studio versions. Use the React Native Community CLI and record the selected versions in the project once established.
+The app was generated with React Native 0.88.1 and its Community CLI template. Node/npm, JDK 17, Android Studio, and the Android SDK are installed. The SDK lives under `%LOCALAPPDATA%\Android\Sdk`; connect a device with USB debugging or create an emulator in Android Studio to run the prototype. The template currently supplies minSdk 24, targetSdk 36, and compileSdk 37; treat those as generated build defaults until device support is explicitly validated.
+
+From `mobile/`, install JavaScript dependencies with `npm install`. Then build the Android app with `cd android` and `gradlew.bat :app:assembleDebug`. The Gradle wrapper must download its pinned distribution on first build.
 
 ## Key constraints to validate
 

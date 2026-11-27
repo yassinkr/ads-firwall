@@ -33,9 +33,11 @@ The module should expose explicit operations (permission/status, start, stop, up
 4. Kotlin validates permission and lifecycle conditions, applies/persists configuration, and reports the resulting state.
 5. The UI renders the reported state and any actionable error.
 
-## Networking investigation
+## Initial VPN routing hypothesis
 
-`VpnService` provides a TUN interface; it does not by itself provide a complete packet-forwarding implementation. The prototype must establish how packets are handled and what happens to non-selected applications. Verify DNS, IPv4/IPv6, transport behavior, VPN interruption, and recovery experimentally. Do not claim that traffic is protected or blocked until those paths have been tested.
+Use `VpnService.Builder.addAllowedApplication()` for the selected package identifiers, configure the routes and addresses needed by the prototype, and establish the local TUN interface. Android routes only those allowed applications through the VPN; applications not added to the allowlist use the system network normally. The prototype can therefore drop packets read from the selected applications' TUN without forwarding them. Verify this behavior on a real device, including DNS and IPv4/IPv6, before making product claims.
+
+`VpnService` provides a TUN interface; it does not by itself provide a complete packet-forwarding implementation. This MVP intentionally tests packet dropping, not forwarding. Verify VPN interruption, service recovery, and unaffected-app connectivity experimentally.
 
 ## Decisions to resolve before implementation
 
