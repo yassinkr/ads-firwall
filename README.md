@@ -4,7 +4,7 @@ A single Android application for selective, per-app internet access control. Rea
 
 ## Project status
 
-Prototype stage. The React Native app-selection screen and Kotlin VPN packet-drop service build and run on the Android 37 emulator. In manual checks, Chrome loaded `example.com` while the firewall was active with YouTube selected, and the YouTube selection survived force-stopping and reopening the app. YouTube blocking was also reported working in the user's earlier test. DNS/IPv4/IPv6 coverage, service recovery, and real-device behavior remain to be verified.
+Prototype stage. The React Native app-selection screen and Kotlin VPN packet-drop service build and run on the Android 37 emulator. In manual checks, unselected Chrome loaded `example.com` while YouTube was selected; a YouTube selection survived force-stopping and reopening the app. With Chrome selected and the VPN active, fresh hostname and direct-IP URLs stayed blank; the same hostname loaded after turning the VPN off. This is consistent with blocking, but DNS/IPv4/IPv6 acceptance still needs explicit endpoint-level confirmation. YouTube blocking was also reported working in the user's earlier test. Service recovery and real-device behavior remain to be verified.
 
 ## Product direction
 
