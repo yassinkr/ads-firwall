@@ -25,6 +25,8 @@ type FirewallNativeModule = {
   addListener: (eventName: string) => void;
   removeListeners: (count: number) => void;
   getInstalledApps: () => Promise<InstalledApp[]>;
+  getSelectedApps: () => Promise<string[]>;
+  saveSelectedApps: (packageNames: string[]) => Promise<boolean>;
   getStatus: () => Promise<FirewallState>;
   requestVpnAuthorization: () => Promise<boolean>;
   startFirewall: (packageNames: string[]) => Promise<boolean>;
@@ -55,9 +57,16 @@ function App() {
     });
 
     Promise.all([FirewallModule.getInstalledApps(), FirewallModule.getStatus()])
-      .then(([installedApps, currentState]) => {
+      .then(async ([installedApps, currentState]) => {
+        const installedPackages = new Set(installedApps.map(app => app.packageName));
         setApps(installedApps);
         setState(currentState);
+        try {
+          const savedPackages = await FirewallModule.getSelectedApps();
+          setSelected(new Set(savedPackages.filter(packageName => installedPackages.has(packageName))));
+        } catch (reason) {
+          setError(`Could not restore saved selections: ${errorText(reason)}`);
+        }
       })
       .catch((reason: unknown) => setError(errorText(reason)))
       .finally(() => setLoading(false));
@@ -96,11 +105,12 @@ function App() {
 
   const toggleSelection = (packageName: string) => {
     if (state === 'RUNNING' || state === 'STARTING' || busy) return;
-    setSelected(current => {
-      const next = new Set(current);
-      if (next.has(packageName)) next.delete(packageName);
-      else next.add(packageName);
-      return next;
+    const next = new Set(selected);
+    if (next.has(packageName)) next.delete(packageName);
+    else next.add(packageName);
+    setSelected(next);
+    FirewallModule.saveSelectedApps(Array.from(next)).catch((reason: unknown) => {
+      setError(`Could not save app selections: ${errorText(reason)}`);
     });
   };
 

@@ -35,10 +35,10 @@ Let a user choose Android applications whose internet access should be blocked w
 
 - The React Native screen lists launchable apps, supports search and selection, and requests VPN authorization before starting.
 - The Kotlin native module connects the UI to `VpnService`; the service allowlists selected packages, establishes a local IPv4/IPv6 TUN, and discards packets read from it.
-- The service shows a foreground notification and reports status back to the UI. App selection currently lives only in UI memory; DataStore persistence is not implemented yet.
-- The debug app builds and runs on an Android 37 x86_64 emulator. In a manual isolation check, YouTube was the only selected app, Chrome remained unselected, and Chrome loaded `https://example.com` while the VPN indicator was active. The user separately reported that YouTube lost connectivity while selected and recovered when the firewall was turned off.
+- The service shows a foreground notification and reports status back to the UI. Selected package IDs are stored locally with Preferences DataStore and restored after an app process restart; entries for apps no longer installed are excluded from the displayed selection.
+- The debug app builds and runs on an Android 37 x86_64 emulator. In a manual isolation check, YouTube was the only selected app, Chrome remained unselected, and Chrome loaded `https://example.com` while the VPN indicator was active. After selecting YouTube, force-stopping the app, and reopening it, the UI restored the saved selection. The user separately reported that YouTube lost connectivity while selected and recovered when the firewall was turned off.
 - The app explains the no-selection prerequisite and surfaces VPN authorization/start failures. A denial/recovery flow has not yet been exercised on-device.
-- DNS behavior, IPv4 and IPv6 behavior independently, multiple selected apps, Wi-Fi/mobile transitions, revocation, process/service recovery, reboot, battery effects, and real-device/API coverage remain unverified.
+- DNS behavior, IPv4 and IPv6 behavior independently, multiple selected apps, Wi-Fi/mobile transitions, revocation, service recovery, reboot, battery effects, and real-device/API coverage remain unverified.
 
 ## Explicitly outside the first prototype
 

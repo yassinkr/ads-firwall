@@ -19,11 +19,15 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class FirewallModule(private val appContext: ReactApplicationContext) :
     ReactContextBaseJavaModule(appContext) {
 
   private var permissionPromise: Promise? = null
+  private val firewallPreferences = FirewallPreferences(appContext)
 
   private val activityEventListener: ActivityEventListener =
       object : BaseActivityEventListener() {
@@ -95,6 +99,36 @@ class FirewallModule(private val appContext: ReactApplicationContext) :
       promise.resolve(output)
     } catch (error: Exception) {
       promise.reject("APP_LIST_FAILED", "Could not read launchable apps", error)
+    }
+  }
+
+  @ReactMethod
+  fun getSelectedApps(promise: Promise) {
+    CoroutineScope(Dispatchers.IO).launch {
+      try {
+        val selectedPackages = firewallPreferences.getSelectedPackages()
+        val output = Arguments.createArray()
+        selectedPackages.sorted().forEach(output::pushString)
+        promise.resolve(output)
+      } catch (error: Exception) {
+        promise.reject("SELECTION_LOAD_FAILED", "Could not load saved app selections", error)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun saveSelectedApps(packageNames: com.facebook.react.bridge.ReadableArray, promise: Promise) {
+    val selectedPackages = packageNames.toArrayList()
+        .mapNotNull { it as? String }
+        .filter { it.isNotBlank() && it != appContext.packageName }
+        .toSet()
+    CoroutineScope(Dispatchers.IO).launch {
+      try {
+        firewallPreferences.setSelectedPackages(selectedPackages)
+        promise.resolve(true)
+      } catch (error: Exception) {
+        promise.reject("SELECTION_SAVE_FAILED", "Could not save app selections", error)
+      }
     }
   }
 
