@@ -20,6 +20,10 @@ class FirewallVpnService : VpnService() {
   private val loggedIpv4 = AtomicBoolean(false)
   private val loggedIpv6 = AtomicBoolean(false)
   private val loggedDns = AtomicBoolean(false)
+  private val loggedIpv4Http = AtomicBoolean(false)
+  private val loggedIpv6Http = AtomicBoolean(false)
+  private val loggedIpv4Https = AtomicBoolean(false)
+  private val loggedIpv6Https = AtomicBoolean(false)
 
   override fun onCreate() {
     super.onCreate()
@@ -69,6 +73,10 @@ class FirewallVpnService : VpnService() {
       loggedIpv4.set(false)
       loggedIpv6.set(false)
       loggedDns.set(false)
+      loggedIpv4Http.set(false)
+      loggedIpv6Http.set(false)
+      loggedIpv4Https.set(false)
+      loggedIpv6Https.set(false)
       val notification = buildNotification()
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         startForeground(
@@ -132,6 +140,18 @@ class FirewallVpnService : VpnService() {
         length >= transport.offset + 4) {
       val sourcePort = unsignedShort(packet, transport.offset)
       val destinationPort = unsignedShort(packet, transport.offset + 2)
+      if (transport.protocol == TCP && destinationPort == HTTP_PORT) {
+        val loggedHttp = if (version == 4) loggedIpv4Http else loggedIpv6Http
+        if (loggedHttp.compareAndSet(false, true)) {
+          Log.i(TAG, "Selected-app $family TCP packet to port 80 reached the dropper")
+        }
+      }
+      if (destinationPort == HTTPS_PORT) {
+        val loggedHttps = if (version == 4) loggedIpv4Https else loggedIpv6Https
+        if (loggedHttps.compareAndSet(false, true)) {
+          Log.i(TAG, "Selected-app $family TCP/UDP packet to port 443 reached the dropper")
+        }
+      }
       if ((sourcePort == DNS_PORT || destinationPort == DNS_PORT) &&
           loggedDns.compareAndSet(false, true)) {
         Log.i(TAG, "Selected-app DNS packet on port 53 reached the dropper over $family")
@@ -281,6 +301,8 @@ class FirewallVpnService : VpnService() {
     private const val TCP = 6
     private const val UDP = 17
     private const val DNS_PORT = 53
+    private const val HTTP_PORT = 80
+    private const val HTTPS_PORT = 443
     private const val IPV6_HOP_BY_HOP = 0
     private const val IPV6_ROUTING = 43
     private const val IPV6_FRAGMENT = 44
