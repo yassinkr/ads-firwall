@@ -106,7 +106,7 @@ class FirewallModule(private val appContext: ReactApplicationContext) :
       return
     }
 
-    val activity = currentActivity
+    val activity = appContext.currentActivity
     if (activity == null) {
       promise.reject("NO_ACTIVITY", "Open the app before requesting VPN authorization")
       return
@@ -173,8 +173,8 @@ class FirewallModule(private val appContext: ReactApplicationContext) :
       val connectivity = appContext.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
       val vpnIsActive =
           connectivity.allNetworks.any { network ->
-            connectivity.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
-                == true
+            connectivity.getNetworkCapabilities(network)
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
           }
       promise.resolve(if (FirewallVpnService.isRunning || (savedRunning && vpnIsActive)) "RUNNING" else "STOPPED")
     } catch (error: Exception) {
